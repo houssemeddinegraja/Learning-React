@@ -1,12 +1,11 @@
 # Mocking Callbacks and Components
 
-
 ## 1. What is mocking?
 
 **Mocking** means replacing a real piece (a function, a child component) with a simple fake, so a test checks one thing without depending on everything around it.
 
 - **Mocking a callback:** the component receives a function (like `onClick`) from its parent. You don't know or care what that function does. You only care that the component **calls it at the right time**.
-- **Mocking a child component:** in a big component tree, tests get convoluted. Swapping a child for a bare-bones fake lets you test the parent alone. The lesson says this is rare, but worth knowing about.
+- **Mocking a child component:** in a big component tree, tests get convoluted. Swapping a child for a bare-bones fake lets you test the parent alone. This is rarely needed, as testing components together is usually preferable, but it's worth knowing about.
 
 ## 2. Testing a callback: `CustomButton`
 
@@ -18,8 +17,8 @@ The component:
 const CustomButton = ({ onClick }) => {
   // a component that receives a function called onClick from its parent
   return (
-    <button onClick={onClick}>Click me</button>
     // a button that runs that function when it's clicked
+    <button onClick={onClick}>Click me</button>
   );
 };
 
@@ -32,7 +31,7 @@ Its test, with every line explained:
 ```jsx
 // CustomButton.test.jsx
 
-import { vi, describe, it, expect } from 'vitest'
+import { vi, describe, it, expect } from "vitest";
 // the test tools: vi (for fake functions), describe (to group tests), it (to write one test), expect (to say what should be true)
 
 import { render, screen } from "@testing-library/react";
@@ -66,7 +65,7 @@ describe("CustomButton", () => {
     const onClick = vi.fn();
     // make a fake function that does nothing, but remembers every time it gets called
 
-    const user = userEvent.setup()
+    const user = userEvent.setup();
     // create a pretend user who can click
 
     render(<CustomButton onClick={onClick} />);
@@ -106,7 +105,7 @@ describe("CustomButton", () => {
 
 **Make the check exact.** `toHaveBeenCalled()` only means "at least once". If a bug called `onClick` the moment the button appeared, test 2 would still pass, because the count would be 2 after one click. `toHaveBeenCalledTimes(1)` catches that.
 
-### Setup advice from the lesson
+### Setup best practices
 
 - **Create the mock inside each test**, not in a `beforeEach`. Everything the test needs is then in one place, and nothing leaks between tests. Use `beforeEach` only if the test file is long and the preparation takes dozens of lines.
 - **Call `userEvent.setup()` before `render`.**
@@ -126,24 +125,22 @@ vi.mock("./Submission", () => ({
   default: ({ submission }) => (
     // the real component is the default export, so the fake goes under "default";
     // it receives the same props the real one would
-
-    <div data-testid="submission">{submission.id}</div>
     // show only the bare minimum: a tagged div with the id, so a test can
     // find it and check the parent passed the right data
+    <div data-testid="submission">{submission.id}</div>
   ),
 }));
 ```
 
 ## 4. Arrange, Act, Assert
 
-Most tests follow this pattern, and the lesson recommends adopting it. Test 2 above, labelled:
+Most tests follow this pattern, and it's a great habit to adopt. Here is Test 2 above, labelled:
 
 | Step | What it means | In test 2 |
 |------|---------------|-----------|
 | **Arrange** | Set things up | `vi.fn()`, `userEvent.setup()`, `render(...)`, find the button |
 | **Act** | Do the thing | `await user.click(button)` |
 | **Assert** | Check the result | `expect(onClick).toHaveBeenCalled()` |
-
 
 ## 5. Quick summary
 
@@ -154,3 +151,7 @@ Most tests follow this pattern, and the lesson recommends adopting it. Test 2 ab
 5. Set up mocks inside each test, and call `userEvent.setup()` before `render`.
 6. Mock child components to test a parent alone: `vi.mock` with a minimal fake.
 7. Follow Arrange, Act, Assert.
+
+---
+
+[← Previous: React Testing](./02-ReactTesting.md) | [Next: React Router →](./04-ReactRouting.md)

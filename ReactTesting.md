@@ -1,7 +1,5 @@
 # React Testing: Vitest and React Testing Library
 
-Notes for The Odin Project's lesson "Introduction To React Testing".
-
 ## 1. Why test the UI
 
 Tests that only cover your logic can pass while the screen is broken: the wrong text shows up, or a button does nothing. UI tests check what the user **sees** and can **do**, and warn you when a later change breaks it.
@@ -10,25 +8,26 @@ Tests that only cover your logic can pass while the screen is broken: the wrong 
 
 | Tool | In plain words |
 |------|----------------|
-| **Vitest** | The test runner. It finds your tests, runs them and reports pass or fail. Used instead of Jest because the project uses Vite. |
+| **Vitest** | The test runner. It finds your tests, runs them, and reports pass or fail. Commonly used instead of Jest in Vite projects. |
 | **React Testing Library (RTL)** | Renders a component for a test and lets you find things on it the way a user would. |
 | **jsdom** | A fake browser kept in memory. Nothing appears on screen, so tests are fast. |
 | **jest-dom** | Extra checks like `toBeInTheDocument()`. Optional but handy. |
 | **user-event** | Simulates typing and clicking. |
-
 
 ## 3. Anatomy of a test: render, find, check
 
 The component:
 
 ```jsx
+import { useState } from "react";
+
 function Nickname() {
-  const [nickname, setNickname] = useState('');
+  const [nickname, setNickname] = useState("");
   const [isEditing, setIsEditing] = useState(true);
 
   return isEditing ? (
     <>
-      <input value={nickname} onChange={e => setNickname(e.target.value)} />
+      <input value={nickname} onChange={(e) => setNickname(e.target.value)} />
       <button onClick={() => setIsEditing(false)}>Save</button>
     </>
   ) : (
@@ -90,7 +89,7 @@ describe("Nickname", () => {
 |-------|------------|
 | `toBeInTheDocument()` | The element exists on the page |
 | `toHaveTextContent("Save")` | The text inside an element, e.g. a button |
-| `toHaveValue("Ali")` | The value of an `input`, `select` or `textarea` (not a button's text) |
+| `toHaveValue("Ali")` | The value of an `input`, `select`, or `textarea` (not a button's text) |
 | `.textContent` with `toMatch(/regex/i)` | Text compared with a regular expression; `i` ignores case |
 
 ## 6. Simulating user events
@@ -121,3 +120,7 @@ Use snapshots sparingly.
 3. Prefer `getByRole` with a name. Use `queryBy` for absence and `findBy` for async.
 4. User actions are async, so `await` them.
 5. Snapshots are quick but easy to over-trust.
+
+---
+
+[← Previous: Side Effects and `useEffect`](./01-SideEffects.md) | [Next: Mocking Callbacks and Components →](./03-Mocking.md)

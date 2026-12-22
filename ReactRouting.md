@@ -1,13 +1,13 @@
 # React Router
 
-Notes for The Odin Project's lesson "React Router". The examples are my own, themed on an event website with a home page, a committee and tracks.
+The examples below are themed around an event website with a home page, a committee, and tracks.
 
 ## 1. Client-side routing
 
 So far you've built single-page apps. A bigger app has several "pages", each with its own URL.
 
 - **Multi-page site:** every link click asks the server for a new page, and the browser **reloads**.
-- **Client-side routing:** JavaScript **intercepts** the click, changes the URL and swaps the components on screen. There's no reload. The browser's **History API** is what lets JavaScript change the URL like this.
+- **Client-side routing:** JavaScript **intercepts** the click, changes the URL, and swaps the components on screen. There's no reload. The browser's **History API** is what lets JavaScript change the URL like this.
 - **The catch:** a normal page load tells screen readers there's new content. With client-side routing you have to announce route changes yourself. A good library like React Router helps with this.
 
 **React Router** is the standard routing library for React. You tell it which component to show for which URL.
@@ -228,11 +228,11 @@ const MemberList = () => {
 };
 ```
 
-The lesson says a later lesson covers **context** more fully, without outlets.
+For sharing state across the component tree without relying on router outlets, React also provides its own built-in **Context API**.
 
 ## 9. Protected routes and navigation
 
-**Protected routes** decide whether a route should show at all, for example only for logged-in users. The lesson's suggested approach is to **create the router config conditionally**: one set of routes when the user is logged in, and a redirect to the sign-in page otherwise.
+**Protected routes** decide whether a route should show at all, for example only for logged-in users. One clean approach is to **create the router config conditionally**: one set of routes when the user is logged in, and a redirect to the sign-in page otherwise.
 
 **Navigating from code:** `useNavigate` lets you change the URL from inside a function, for example after a login succeeds:
 
@@ -243,7 +243,7 @@ const LoginForm = () => {
   const navigate = useNavigate();
   // gives you a function that changes the URL
 
-  const handleSubmit = async e => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     // ...send the login request, wait for it to succeed...
     navigate("/dashboard");
@@ -255,7 +255,7 @@ const LoginForm = () => {
 };
 ```
 
-**Beyond the lesson:** a common way to protect a single route is a small wrapper component that uses `Navigate`, which redirects when it renders:
+**Alternative pattern:** a common way to protect a single route is a small wrapper component that uses `Navigate`, which redirects when it renders:
 
 ```jsx
 import { Navigate } from "react-router";
@@ -268,7 +268,7 @@ const ProtectedRoute = ({ isLoggedIn, children }) =>
 
 ## 10. Testing components that use React Router
 
-Your app renders pages **through a router**, so a test must do the same. Rendering a component that uses `Link`, `useNavigate` or `useParams` on its own throws an error.
+Your app renders pages **through a router**, so a test must do the same. Rendering a component that uses `Link`, `useNavigate`, or `useParams` on its own throws an error.
 
 | Situation | What to render in the test |
 |-----------|----------------------------|
@@ -312,11 +312,10 @@ it("shows the member's name from the URL", () => {
 | `useNavigate()` | Change the URL from code (`navigate(-1)` goes back) |
 | `MemoryRouter` / `createMemoryRouter` | Routers for tests |
 
-
-## 13. Quick summary
+## 12. Quick summary
 
 1. Client-side routing swaps components without reloading the page.
-2. Define routes as objects with `path` and `element`, build a router and render it with `RouterProvider`.
+2. Define routes as objects with `path` and `element`, build a router, and render it with `RouterProvider`.
 3. Use `Link`, not `<a>`.
 4. Nested routes render children through `<Outlet />`. `index: true` marks the default child.
 5. `:name` makes a dynamic segment, read with `useParams()`.
@@ -325,3 +324,7 @@ it("shows the member's name from the URL", () => {
 8. Share parent data with `<Outlet context={...} />` and `useOutletContext()`.
 9. `useNavigate()` redirects from code, and protected routes depend on logged-in state.
 10. Tests need a router: `MemoryRouter` for simple cases, `createMemoryRouter` with your routes for the rest.
+
+---
+
+[← Previous: Mocking Callbacks and Components](./03-Mocking.md) | [Next: Fetching Data in React →](./05-Fetching.md)

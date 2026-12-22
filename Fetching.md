@@ -1,11 +1,10 @@
 # Fetching Data in React
 
-
 ## 1. The big picture
 
 So far our React apps only used data that we typed ourselves. Real apps get data from **outside** (a server or an API) and show it on screen.
 
-Remember from the effects lesson: fetching data is a **side effect**, because it talks to something outside React. So the recipe is always:
+As covered in [Side Effects and `useEffect`](./01-SideEffects.md), fetching data is a **side effect**, because it talks to something outside React. So the recipe is always:
 
 1. **`useState`** to hold the data (and also the loading and error status).
 2. **`useEffect`** with `[]` to send the request once, when the component first appears.
@@ -17,10 +16,10 @@ Every request needs at least **3 pieces of state**: `data`, `loading`, `error`.
 
 ```javascript
 const image = document.querySelector("img"); // find the <img> tag on the page and keep it in a variable called image
-fetch("https://picsum.photos/v2/list") // send a request to this address to get a list of photos (the answer comes later, not instantly)
+fetch("/api/photos") // send a request to this endpoint to get a list of photos (the answer comes later, not instantly)
   .then((response) => response.json()) // when the answer arrives, turn its body from raw text into a JavaScript array
-  .then((response) => { // when that is done, run this code with the converted data (called response here)
-    image.src = response[0].download_url; // take the first photo in the list and put its link into the img tag so the photo shows
+  .then((photos) => { // when that is done, run this code with the converted data
+    image.src = photos[0].url; // take the first photo in the list and put its link into the img tag so the photo shows
   }) // end of this step
   .catch((error) => console.error(error)); // if anything above failed, print the error in the console
 ```
@@ -32,27 +31,27 @@ Key idea: `fetch` returns a **promise** ("I'll give you the answer later"). `.th
 ```jsx
 import { useEffect, useState } from "react";
 
-const Image = () => { 
-  const [imageURL, setImageURL] = useState(null); 
+const Image = () => {
+  const [imageURL, setImageURL] = useState(null);
 
   useEffect(() => { // run this code after the component first appears on screen
-    fetch("https://picsum.photos/v2/list") // ask the server for the list of photos
-    .then((response) => response.json()) // turn the answer into usable data
-    .then((response) => setImageURL(response[0].download_url)) // save the first photo's link in state, which makes React re-render
-    .catch((error) => console.error(error)); // if something fails, just print the error in the console
+    fetch("/api/photos") // ask the server for the list of photos
+      .then((response) => response.json()) // turn the answer into usable data
+      .then((photos) => setImageURL(photos[0].url)) // save the first photo's link in state, which makes React re-render
+      .catch((error) => console.error(error)); // if something fails, just print the error in the console
   }, []); // the empty array means "run only once, when the component first appears"
 
-  return ( 
+  return (
     imageURL && (
       <>
         <h1>An image</h1> {/* a big heading */}
-        <img src={imageURL} alt={"placeholder text"} /> 
-      </> 
-    ) 
-  ); 
-}; 
+        <img src={imageURL} alt="placeholder text" />
+      </>
+    )
+  );
+};
 
-export default Image; 
+export default Image;
 ```
 
 **Why `useEffect` and not just writing `fetch` in the body?** The body runs on every re-render, so you'd send a request every time, and the state change from each answer would trigger another request. Same loop as the `setInterval` problem. `[]` makes it run once.
@@ -64,22 +63,22 @@ The network is unreliable: the server can be down, your connection can drop, or 
 ### Step 1: add an `error` state
 
 ```jsx
-const [imageURL, setImageURL] = useState(null); 
-const [error, setError] = useState(null); 
+const [imageURL, setImageURL] = useState(null);
+const [error, setError] = useState(null);
 ```
 
 ### Step 2: save the error, and also check the response status
 
 ```jsx
 useEffect(() => { // run this after the component first appears
-  fetch("https://picsum.photos/v2/list") // ask the server for the list of photos
+  fetch("/api/photos") // ask the server for the list of photos
     .then((response) => { // when the server answers, check the answer first
       if (response.status >= 400) { // status codes of 400 or more mean a problem (404 not found, 500 server error...)
         throw new Error("server error"); // create an error on purpose, which jumps straight to .catch
-      } 
+      }
       return response.json(); // all good, so turn the body into data and pass it to the next .then
-    }) 
-    .then((response) => setImageURL(response[0].download_url)) // save the first photo's link in state
+    })
+    .then((photos) => setImageURL(photos[0].url)) // save the first photo's link in state
     .catch((error) => setError(error)); // if anything failed, save the error in state so we can show a message
 }, []); // run only once
 ```
@@ -89,16 +88,16 @@ useEffect(() => { // run this after the component first appears
 ### Step 3: show the error to the user
 
 ```jsx
-if (error) return <p>A network error was encountered</p>; 
+if (error) return <p>A network error was encountered</p>;
 
-return ( 
-  imageURL && ( 
+return (
+  imageURL && (
     <>
       <h1>An image</h1>
-      <img src={imageURL} alt={"placeholder text"} /> 
-    </> 
-  ) 
-); 
+      <img src={imageURL} alt="placeholder text" />
+    </>
+  )
+);
 ```
 
 ## 5. Loading state
@@ -106,33 +105,35 @@ return (
 While waiting for the answer, the page is blank too. A `loading` state fixes that.
 
 ```jsx
-const Image = () => {
-  const [imageURL, setImageURL] = useState(null); 
-  const [error, setError] = useState(null); 
-  const [loading, setLoading] = useState(true); 
+import { useEffect, useState } from "react";
 
-  useEffect(() => { 
-    fetch("https://picsum.photos/v2/list") // ask the server for the list of photos
+const Image = () => {
+  const [imageURL, setImageURL] = useState(null);
+  const [error, setError] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetch("/api/photos") // ask the server for the list of photos
       .then((response) => { // when the server answers
         if (response.status >= 400) { // if the answer is a bad status (400 or more)
           throw new Error("server error"); // make an error on purpose so .catch handles it
-        } 
+        }
         return response.json(); // otherwise, turn the body into data
-      }) 
-      .then((response) => setImageURL(response[0].download_url)) // save the first photo's link
+      })
+      .then((photos) => setImageURL(photos[0].url)) // save the first photo's link
       .catch((error) => setError(error)) // if anything failed, save the error
       .finally(() => setLoading(false)); // whether it worked or failed, mark the waiting as finished
   }, []); // run only once
 
-  if (loading) return <p>Loading...</p>; 
-  if (error) return <p>A network error was encountered</p>; 
-  return ( 
-    <> 
-      <h1>An image</h1> 
-      <img src={imageURL} alt={"placeholder text"} />
-    </> 
-  ); 
-}; 
+  if (loading) return <p>Loading...</p>;
+  if (error) return <p>A network error was encountered</p>;
+  return (
+    <>
+      <h1>An image</h1>
+      <img src={imageURL} alt="placeholder text" />
+    </>
+  );
+};
 ```
 
 The **order of the checks matters**: loading first, then error, then the real content.
@@ -148,49 +149,49 @@ All that fetching code makes the component long. We can move it into our own **c
 - React only allows hooks to be called at the top level of a component or of another hook, so a normal helper function like `getImageURL` can't contain `useEffect`. Renaming it `useImageURL` turns it into a proper hook.
 
 ```jsx
-import { useState, useEffect } from "react"; 
+import { useState, useEffect } from "react";
 
-const useImageURL = () => { 
+const useImageURL = () => {
   const [imageURL, setImageURL] = useState(null);
   const [error, setError] = useState(null);
-  const [loading, setLoading] = useState(true); 
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => { // run this after the component first appears
-    fetch("https://picsum.photos/v2/list") // ask the server for the list of photos
+    fetch("/api/photos") // ask the server for the list of photos
       .then((response) => { // when the server answers
         if (response.status >= 400) { // if the status says something went wrong
           throw new Error("server error"); // make an error on purpose
-        } 
+        }
         return response.json(); // otherwise, turn the body into data
-      }) 
-      .then((response) => setImageURL(response[0].download_url)) // save the first photo's link
+      })
+      .then((photos) => setImageURL(photos[0].url)) // save the first photo's link
       .catch((error) => setError(error)) // if anything failed, save the error
       .finally(() => setLoading(false)); // either way, we're done waiting
   }, []); // run only once
 
   return { imageURL, error, loading }; // hand the three values back to whoever called this hook
-}; 
+};
 
-const Image = () => { 
+const Image = () => {
   const { imageURL, error, loading } = useImageURL(); // call our hook and take the three values it gives back
 
-  if (loading) return <p>Loading...</p>; 
-  if (error) return <p>A network error was encountered</p>; 
+  if (loading) return <p>Loading...</p>;
+  if (error) return <p>A network error was encountered</p>;
 
-  return ( 
+  return (
     <>
       <h1>An image</h1>
-      <img src={imageURL} alt={"placeholder text"} />
+      <img src={imageURL} alt="placeholder text" />
     </>
-  ); 
-}; 
+  );
+};
 ```
 
 Benefits: the component is short and easy to read, and any other component can reuse `useImageURL()` without copying the fetching logic.
 
 ## 7. Multiple requests: the "waterfall" problem
 
-In the lesson's example (the `fetching-data/` folder of the `react-examples` repo), a `Profile` component fetches an image, and its child `Bio` fetches the bio text.
+Imagine a `Profile` component that fetches a user's image, and its child component `Bio` that fetches the bio text.
 
 **The problem:**
 - A child component doesn't exist until its parent renders it.
@@ -207,15 +208,15 @@ Profile renders → fetches image AND text at the same time → Bio gets its tex
 
 **The fix:** lift the request up. Let the parent fetch both things and pass the data down as props.
 
-A simplified sketch (my own example with made-up addresses, not the lesson's exact code):
+Here's a simplified example (using placeholder API endpoints):
 
 ```jsx
-useEffect(() => { 
-  fetch("/api/image") // request 1 (a made-up address): the photo link
+useEffect(() => {
+  fetch("/api/image") // request 1: the photo link
     .then((res) => res.json()) // turn the answer into data
     .then((data) => setImageURL(data.url)); // save the link in state
 
-  fetch("/api/bio") // request 2 (a made-up address): starts right away, without waiting for request 1
+  fetch("/api/bio") // request 2: starts right away, without waiting for request 1
     .then((res) => res.json()) // turn the answer into data
     .then((data) => setBioText(data.text)); // save the text in state
 }, []); // run only once
@@ -226,10 +227,9 @@ useEffect(() => {
 
 ## 8. Data fetching libraries
 
-Libraries exist to help with fetching, but The Odin Project recommends using **plain React** (what you see above) for all course projects, because you learn the fundamentals by doing it yourself.
+Libraries like **TanStack Query (React Query)** or **SWR** exist to handle caching, retries, and background refetching automatically. When learning, however, it's best to start with **plain React** (as shown above) so you thoroughly understand the fundamentals before adding abstractions.
 
-
-## 10. Cheat sheet
+## 9. Cheat sheet
 
 | Need | Tool |
 |---|---|
@@ -247,3 +247,7 @@ Libraries exist to help with fetching, but The Odin Project recommends using **p
 - Not checking `response.status`, so a 404 looks like a success.
 - Checking `error` before `loading`, or forgetting `loading` entirely and getting a blank screen.
 - Giving a custom hook a name that doesn't start with `use`.
+
+---
+
+[← Previous: React Router](./04-ReactRouting.md) | [Back to Table of Contents](./README.md)

@@ -16,11 +16,13 @@ Examples: fetching data, starting a timer, listening to the window, changing the
 `setInterval` is a **browser** function. Each call adds a new timer. It never checks if one already exists.
 
 ```jsx
+import { useState } from "react";
+
 function Clock() {
   const [counter, setCounter] = useState(0);
 
   // BAD: runs on every render
-  setInterval(() => setCounter(c => c + 1), 1000);
+  setInterval(() => setCounter((c) => c + 1), 1000);
 
   return <p>{counter} seconds</p>;
 }
@@ -71,34 +73,36 @@ Example: refetch when `userId` changes.
 ```jsx
 useEffect(() => {
   fetch(`/api/users/${userId}`)
-    .then(res => res.json())
-    .then(data => setUser(data));
+    .then((res) => res.json())
+    .then((data) => setUser(data));
 }, [userId]);
 ```
 
 ### Example: the tab title follows the name
 
-From the CV app: show the typed name in the browser tab.
+Suppose you're building a resume form and want the browser tab to show the typed name:
 
 ```jsx
 useEffect(() => {
-  document.title = info.name || 'CV Filler';
+  document.title = info.name || "CV Filler";
 }, [info.name]);
 ```
 
-- **On load:** the first render always runs the effect. `info.name` is `''`, so the title is "CV Filler".
+- **On load:** the first render always runs the effect. `info.name` is `""`, so the title is "CV Filler".
 - **While typing:** each keystroke changes `info.name`, so the effect runs again and the title follows.
 - **With `[]` instead:** the effect runs once, so the title stays "CV Filler" however much you type.
 
 ### Example: fetching data when the page opens
 
 ```jsx
+import { useState, useEffect } from "react";
+
 function Committee() {
   const [members, setMembers] = useState([]);
 
   useEffect(() => {
     async function loadMembers() {
-      const res = await fetch('/api/committee');
+      const res = await fetch("/api/committee");
       const data = await res.json();
       setMembers(data);
     }
@@ -107,7 +111,7 @@ function Committee() {
 
   return (
     <ul>
-      {members.map(m => (
+      {members.map((m) => (
         <li key={m.id}>{m.name}</li>
       ))}
     </ul>
@@ -132,7 +136,7 @@ If the effect **starts** something, the cleanup **stops** it.
 
 ```jsx
 useEffect(() => {
-  const id = setInterval(() => setCounter(c => c + 1), 1000);
+  const id = setInterval(() => setCounter((c) => c + 1), 1000);
   return () => clearInterval(id);
 }, []);
 ```
@@ -151,7 +155,7 @@ Cleanup runs:
 | `[counter]` + cleanup | 1 timer at a time, but destroyed and recreated every second. Works, wasteful. |
 | `[counter]`, no cleanup | Timers pile up (4 after 2s, 8 after 3s). Counter runs away. |
 
-`setCounter(c => c + 1)` gets the latest value by itself, so the effect doesn't need `counter` in its dependencies. `setCounter(counter + 1)` would need `[counter]`.
+`setCounter((c) => c + 1)` gets the latest value by itself, so the effect doesn't need `counter` in its dependencies. `setCounter(counter + 1)` would need `[counter]`.
 
 ## 7. Do I need an effect?
 
@@ -182,3 +186,7 @@ const sum = number1 + number2;
 3. The dependency array controls **when** it runs. The cleanup controls how to **undo** it.
 4. Every time an effect starts something, ask what stops it.
 5. Don't use an effect if you can calculate it during render or handle it in an event.
+
+---
+
+[← Previous: Quick Start & Basic Components](./README.md) | [Next: React Testing →](./02-ReactTesting.md)
