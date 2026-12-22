@@ -1,6 +1,5 @@
 # Mocking Callbacks and Components
 
-Notes for The Odin Project's lesson "Mocking Callbacks And Components".
 
 ## 1. What is mocking?
 
@@ -134,10 +133,6 @@ vi.mock("./Submission", () => ({
   ),
 }));
 ```
-
-- **The lesson's real example** is a list component from The Odin Project's own site (since removed). It renders one `Submission` per item, a "No Submissions yet" heading when the list is empty, and a paragraph when a certain path prop exists. That's three behaviors, so its tests are split into three `describe` groups, and the child component is mocked.
-- **`jest.mock` vs `vi.mock`:** the lesson's example uses `jest.mock`. With Vitest, use `vi.mock`.
-- **Test ids:** the lesson's example uses `data-test-id` for its fakes, but React Testing Library finds `data-testid` by default.
 
 ## 4. Arrange, Act, Assert
 
